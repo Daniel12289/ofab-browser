@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10403b">
+<title>Ofab Browser</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f6;--card:#fff;--ink:#102220;--mut:#566b68;--chrome:#10403b;--on:#fff;--hot:#ffb000;--line:#d3e0de;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1917;--card:#142724;--ink:#e8f3f1;--mut:#9bb5b1;--chrome:#081210;--line:#274440;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;min-height:40px;padding:0 12px;border-radius:10px}
+button:disabled{opacity:.35}
+:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+header{background:var(--chrome);color:var(--on);padding:calc(6px + env(safe-area-inset-top)) 8px 8px}
+.row{display:flex;gap:6px;align-items:center;overflow-x:auto}
+.tab{display:flex;flex:none;border-radius:10px 10px 0 0;background:#ffffff1a}
+.tab.on{background:var(--hot);color:#102220}
+.tab span{max-width:110px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+form{display:flex;gap:6px;margin-top:6px}
+#q{flex:1;min-width:0;background:var(--card);color:var(--ink);border:0;border-radius:22px;padding:10px 16px}
+.go{background:var(--hot);color:#102220;font-weight:700;border-radius:22px}
+main{flex:1;overflow:auto;padding:14px;position:relative}
+.wrap{max-width:760px;margin:auto}
+h1{font-size:2.2rem;letter-spacing:-.04em;margin:8vh 0 12px}
+h2{font-size:1rem;margin:20px 0 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{border:1px solid var(--line);background:var(--card)}
+.chips button.on{background:var(--chrome);color:var(--on)}
+.res{display:block;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.res b{display:block;color:var(--ink);text-decoration:underline;text-decoration-color:var(--hot)}
+.res small{display:block;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.grid button{padding:0;aspect-ratio:1;overflow:hidden;background:var(--card)}
+.grid img{width:100%;height:100%;object-fit:cover}
+.page{position:absolute;inset:0;display:flex;flex-direction:column}
+.page iframe{flex:1;border:0;background:#fff}
+.note{padding:6px 10px;font-size:.85rem;background:var(--card);border-bottom:1px solid var(--line)}
+.note a{color:var(--ink);font-weight:700}
+nav{display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+
+body{font-family:Figtree,system-ui,sans-serif}
+h1,h2,.brand{font-family:'Bricolage Grotesque',system-ui,sans-serif}
+header{border-radius:0 0 22px 22px;box-shadow:0 6px 20px #0003}
+.hero{text-align:center;padding-top:5vh}
+.hero h1{font-size:clamp(2.4rem,11vw,4rem);margin:14px 0 4px}
+.ring{width:84px;height:84px;border-radius:50%;border:13px solid var(--chrome);border-top-color:var(--hot);margin:auto}
+@media(prefers-color-scheme:dark){.ring{border-color:#2e6a61;border-top-color:var(--hot)}}
+.big{display:flex;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:30px;padding:6px;margin:22px 0 12px}
+.big:focus-within{border-color:var(--hot)}
+.big input{flex:1;min-width:0;border:0;background:none;outline:0;padding:0 12px}
+.hero .chips{justify-content:center}
+.chips button{border-radius:22px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.res b{text-decoration:none;font-size:1.05rem}
+.grid button{border-radius:14px}
+.vid{display:block;width:100%;text-align:left;padding:0;margin-bottom:16px}
+.thumb{position:relative;display:block;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb::after{content:'▶';position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:var(--hot);color:#102220;display:grid;place-items:center;font-size:20px}
+.thumb i{position:absolute;right:8px;bottom:8px;background:#000c;color:#fff;font-style:normal;font-size:.8rem;padding:1px 7px;border-radius:6px;z-index:1}
+.vid b{display:block;margin-top:6px}.vid small{color:var(--mut)}
+dialog{border:0;padding:12px;background:#06100f;color:#fff;width:100%;height:100%;max-width:100%;max-height:100%}
+dialog[open]{display:flex;flex-direction:column;gap:10px}
+dialog img{flex:1;min-height:0;object-fit:contain}
+dialog div{display:flex;justify-content:space-between;gap:8px}
+dialog button{background:#ffffff1f;color:#fff}
+nav button{flex:1;padding:4px 0;font-size:.75rem;line-height:1.2}
+nav button::before{content:attr(data-i);display:block;font-size:1.25rem}
+#splash{position:fixed;inset:0;z-index:20;background:#10403b;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;animation:out .5s 2.4s forwards;cursor:pointer}
+#splash .ring{width:120px;height:120px;border-width:18px;border-color:#ffffff30;border-top-color:#ffb000;animation:spin 1.4s cubic-bezier(.6,0,.2,1) both}
+#splash .brand{font-size:2.3rem;font-weight:800;animation:up .7s .8s both}
+#splash p{animation:up .7s 1.2s both}
+@keyframes spin{from{transform:rotate(-540deg) scale(.2);opacity:0}}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+@keyframes out{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
+</style>
+</head>
+<body>
+<div id="splash" onclick="this.remove()"><div class="ring"></div><div class="brand">Ofab Browser</div><p>Welcome. Where to today?</p></div>
+<dialog id="viewer" aria-label="Image viewer"><div><button id="vclose">Close</button><button id="vopen">Visit page</button></div><img id="vimg" alt=""><div><button id="vprev">Previous</button><button id="vnext">Next</button></div></dialog>
+<header>
+  <div class="row" id="tabs"></div>
+  <form id="form"><input id="q" aria-label="Search or type a web address" placeholder="Search or type a web address" autocomplete="off"><button class="go">Go</button></form>
+</header>
+<main id="view"></main>
+<nav>
+  <button id="back" data-i="‹">Back</button><button id="fwd" data-i="›">Forward</button><button id="reload" data-i="↻">Reload</button>
+  <button id="home" data-i="⌂">Home</button><button id="star" data-i="☆">Save</button><button id="hist" data-i="◷">History</button>
+</nav>
+<script>
+const HOSTS=['ofab-browser.vercel.app','ofab-browser.name.ng','www.ofab-browser.name.ng'];
+if(!HOSTS.includes(location.hostname)){
+  document.title='404 Not Found';
+  document.body.innerHTML='<div style="margin:auto;text-align:center"><h1>404</h1><p>Page not found</p></div>';
+  throw new Error('404');
+}
+const $=id=>document.getElementById(id);
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let marks=load('ofab-marks'), past=load('ofab-history'), tabs=[], cur=0, run=0;
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+const tab=()=>tabs[cur], now=()=>tab().stack[tab().i];
+const safe=u=>/^https?:\/\//i.test(u||'');
+const title=p=>p.kind==='home'?'New tab':p.kind==='search'?p.q:p.kind==='history'?'History':new URL(p.url).hostname;
+
+function newTab(){tabs.push({stack:[{kind:'home'}],i:0});cur=tabs.length-1;render()}
+function go(p){const t=tab();t.stack.splice(t.i+1);t.stack.push(p);t.i++;
+  if(p.kind==='search'||p.kind==='web'){past=[p,...past].slice(0,60);save('ofab-history',past)}render()}
+const search=(q,type='search',page=1)=>go({kind:'search',q,type,page});
+const open=url=>safe(url)&&go({kind:'web',url});
+function submit(text){text=text.trim();if(!text)return;
+  const looksUrl=!/\s/.test(text)&&(safe(text)||/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/.*)?$/i.test(text));
+  if(looksUrl){try{return open(new URL(safe(text)?text:'https://'+text).href)}catch{}}
+  search(text)}
+
+function drawTabs(){$('tabs').replaceChildren(...tabs.map((t,n)=>el('div',{className:'tab'+(n===cur?' on':'')},
+  el('button',{onclick:()=>{cur=n;render()}},el('span',{textContent:title(t.stack[t.i])})),
+  el('button',{textContent:'×',ariaLabel:'Close tab',onclick:()=>{tabs.splice(n,1);if(cur>=n&&cur>0)cur--;tabs.length?render():newTab()}}))),
+  el('button',{textContent:'+',ariaLabel:'New tab',onclick:newTab}))}
+
+const item=(name,small,text,fn)=>el('button',{className:'res',onclick:fn},el('small',{textContent:small}),el('b',{textContent:name}),el('small',{textContent:text||''}));
+const list=(items)=>items.map(p=>item(title(p),p.kind==='web'?p.url:'Search','',()=>go(p)));
+
+function render(){
+  const p=now(), v=$('view'), id=++run;
+  drawTabs();
+  $('q').value=p.kind==='web'?p.url:p.q||'';
+  $('back').disabled=!tab().i;$('fwd').disabled=tab().i>=tab().stack.length-1;
+  $('star').disabled=p.kind!=='web';$('star').textContent=marks.some(m=>m.url===p.url)&&p.url?'Saved':'Save';
+  v.replaceChildren();v.scrollTop=0;
+  if(p.kind==='web'){
+    if(new URL(p.url).origin===location.origin)return v.append('This page is already open.');
+    const vid=p.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
+    const f=el('iframe',{src:vid?'https://www.youtube.com/embed/'+vid[1]:p.url,allow:'fullscreen',title:'Web page'});
+    if(!vid)f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups');
+    return v.append(el('div',{className:'page'},el('div',{className:'note'},'Blank or blocked? Some sites refuse to load inside other apps. ',
+      el('a',{href:p.url,target:'_blank',rel:'noopener',textContent:'Open it directly'})),f));
+  }
+  const w=el('div',{className:'wrap'});v.append(w);
+  if(p.kind==='home'){
+    let type='search';
+    const input=el('input',{placeholder:'Search the web',ariaLabel:'Search the web'});
+    const kinds=TYPES.map(([t,n])=>el('button',{textContent:n,type:'button',className:t===type?'on':'',onclick:e=>{type=t;kinds.forEach(k=>k.className='');e.target.className='on'}}));
+    w.append(el('div',{className:'hero'},el('div',{className:'ring'}),el('h1',{textContent:'Ofab'}),el('p',{textContent:'Search pages, images, videos and news.'}),
+      el('form',{className:'big',onsubmit:e=>{e.preventDefault();const q=input.value.trim();if(q)type==='search'?submit(q):search(q,type)}},input,el('button',{className:'go',textContent:'Search'})),
+      el('div',{className:'chips'},...kinds)),
+      el('h2',{textContent:'Saved pages'}),...(marks.length?list(marks):[el('p',{textContent:'Open a page and tap Save to keep it here.'})]));
+  }else if(p.kind==='history'){
+    w.append(el('h2',{textContent:'History'}),el('button',{textContent:'Clear history',onclick:()=>{past=[];save('ofab-history',past);render()}}),...list(past));
+  }else results(p,w,id);
+}
+
+const TYPES=[['search','Web'],['images','Images'],['videos','Videos'],['news','News']];
+let shots=[],shot=0;
+function show(n){shot=(n+shots.length)%shots.length;const x=shots[shot];$('vimg').src=x.imageUrl||x.thumbnailUrl;$('vimg').alt=x.title||'';
+  $('vimg').onerror=()=>{$('vimg').onerror=null;$('vimg').src=x.thumbnailUrl};if(!$('viewer').open)$('viewer').showModal()}
+$('vclose').onclick=()=>$('viewer').close();
+$('vprev').onclick=()=>show(shot-1);
+$('vnext').onclick=()=>show(shot+1);
+$('vopen').onclick=()=>{$('viewer').close();open(shots[shot].link)};
+const video=x=>el('button',{className:'vid',onclick:()=>open(x.link)},
+  el('span',{className:'thumb'},...(x.imageUrl?[el('img',{src:x.imageUrl,alt:'',loading:'lazy'})]:[]),...(x.duration?[el('i',{textContent:x.duration})]:[])),
+  el('b',{textContent:x.title}),el('small',{textContent:[x.channel||x.source,x.date].filter(Boolean).join(', ')}));
+
+async function results(p,w,id){
+  const out=el('div',{},'Searching…');
+  w.append(el('div',{className:'chips'},...TYPES.map(([t,n])=>
+    el('button',{textContent:n,className:p.type===t?'on':'',onclick:()=>search(p.q,t)}))),out);
+  let d, note='';
+  try{
+    const r=await fetch('/api/search?'+new URLSearchParams({q:p.q,type:p.type,page:p.page}));
+    d=await r.json();if(!r.ok)throw new Error(d.error);
+  }catch(e){
+    note=e instanceof SyntaxError||e instanceof TypeError?'The search server is not running.':e.message;
+    d=null;
+    if(p.type==='search')try{
+      const j=await(await fetch('https://en.wikipedia.org/w/api.php?origin=*&action=query&list=search&format=json&srsearch='+encodeURIComponent(p.q))).json();
+      d={organic:j.query.search.map(s=>({title:s.title,link:'https://en.wikipedia.org/wiki/'+encodeURIComponent(s.title),snippet:s.snippet.replace(/<[^>]+>/g,'')}))};
+      note+=' Showing Wikipedia results only.';
+    }catch{}
+  }
+  if(id!==run)return;
+  out.replaceChildren();
+  if(note)out.append(el('p',{className:'note',textContent:note}));
+  if(!d)return;
+  const a=d.answerBox||d.knowledgeGraph;
+  if(a)out.append(el('h2',{textContent:a.answer||a.title||''}),el('p',{textContent:a.snippet||a.description||''}));
+  const rows=d.organic||d.images||d.videos||d.news||[];
+  if(!rows.length)return out.append('No results. Try other words.');
+  if(p.type==='images')out.append(el('div',{className:'grid'},...(shots=rows).map((x,n)=>el('button',{onclick:()=>show(n)},el('img',{src:x.thumbnailUrl||x.imageUrl,alt:x.title||'',loading:'lazy'})))));
+  else if(p.type==='videos')out.append(...rows.filter(x=>safe(x.link)).map(video));
+  else out.append(...rows.filter(x=>safe(x.link)).map(x=>item(x.title,[x.source||new URL(x.link).hostname,x.date].filter(Boolean).join(', '),x.snippet,()=>open(x.link))));
+  if(!note)out.append(el('button',{textContent:'More results',onclick:()=>search(p.q,p.type,p.page+1)}));
+}
+
+$('form').onsubmit=e=>{e.preventDefault();$('q').blur();submit($('q').value)};
+$('back').onclick=()=>{tab().i--;render()};
+$('fwd').onclick=()=>{tab().i++;render()};
+$('reload').onclick=render;
+$('home').onclick=()=>go({kind:'home'});
+$('hist').onclick=()=>go({kind:'history'});
+$('star').onclick=()=>{const p=now();marks=marks.some(m=>m.url===p.url)?marks.filter(m=>m.url!==p.url):[p,...marks];save('ofab-marks',marks);$('star').textContent=marks.some(m=>m.url===p.url)?'Saved':'Save'};
+newTab();
+</script>
+</body>
+</html>
